@@ -9,6 +9,8 @@ class Ausencia extends Model
 {
     use HasFactory;
 
+    protected $table = 'ausencias';
+
     protected $fillable = [
         'empleado_id',
         'tipo',

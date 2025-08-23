@@ -9,6 +9,8 @@ class Vacacion extends Model
 {
     use HasFactory;
 
+    protected $table = 'vacaciones';
+
     protected $fillable = [
         'empleado_id',
         'periodo_vacacional',

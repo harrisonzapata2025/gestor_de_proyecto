@@ -9,6 +9,8 @@ class Viatico extends Model
 {
     use HasFactory;
 
+    protected $table = 'viaticos';
+
     protected $fillable = [
         'empleado_id',
         'motivo',

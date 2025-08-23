@@ -9,6 +9,8 @@ class Votacion extends Model
 {
     use HasFactory;
 
+    protected $table = 'votaciones';
+
     protected $fillable = [
         'titulo',
         'descripcion',
