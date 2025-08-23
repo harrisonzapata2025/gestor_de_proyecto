@@ -13,9 +13,16 @@ class VacacionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $vacaciones = Vacacion::with('empleado')->orderBy('created_at', 'desc')->paginate(10);
+        $query = Vacacion::with('empleado');
+        
+        // Filtro por estado
+        if ($request->filled('estado')) {
+            $query->where('estado', $request->estado);
+        }
+        
+        $vacaciones = $query->orderBy('created_at', 'desc')->paginate(15);
         return view('vacaciones.index', compact('vacaciones'));
     }
 
@@ -24,7 +31,9 @@ class VacacionController extends Controller
      */
     public function create()
     {
-        $empleados = Empleado::where('estado', 'activo')->orderBy('apellidos')->get();
+        $empleados = cache()->remember('empleados_activos', 300, function () {
+            return Empleado::where('estado', 'activo')->orderBy('apellidos')->get();
+        });
         return view('vacaciones.create', compact('empleados'));
     }
 
@@ -76,6 +85,9 @@ class VacacionController extends Controller
             'estado' => 'pendiente'
         ]);
 
+        // Limpiar cache
+        cache()->forget('vacaciones_pendientes');
+
         return redirect()->route('vacaciones.index')
             ->with('success', 'Solicitud de vacaciones creada exitosamente.');
     }
@@ -85,6 +97,7 @@ class VacacionController extends Controller
      */
     public function show(Vacacion $vacacion)
     {
+        $vacacion->load('empleado');
         return view('vacaciones.show', compact('vacacion'));
     }
 
@@ -93,7 +106,9 @@ class VacacionController extends Controller
      */
     public function edit(Vacacion $vacacion)
     {
-        $empleados = Empleado::where('estado', 'activo')->orderBy('apellidos')->get();
+        $empleados = cache()->remember('empleados_activos', 300, function () {
+            return Empleado::where('estado', 'activo')->orderBy('apellidos')->get();
+        });
         return view('vacaciones.edit', compact('vacacion', 'empleados'));
     }
 
@@ -155,6 +170,9 @@ class VacacionController extends Controller
     {
         $vacacion->delete();
 
+        // Limpiar cache
+        cache()->forget('vacaciones_pendientes');
+
         return redirect()->route('vacaciones.index')
             ->with('success', 'Solicitud de vacaciones eliminada exitosamente.');
     }
@@ -164,6 +182,7 @@ class VacacionController extends Controller
      */
     public function generatePdf(Vacacion $vacacion)
     {
+        $vacacion->load('empleado');
         $pdf = PDF::loadView('vacaciones.pdf', compact('vacacion'));
         return $pdf->download('solicitud_vacaciones_' . $vacacion->empleado->cedula . '.pdf');
     }
@@ -178,6 +197,9 @@ class VacacionController extends Controller
             'aprobado_gerente_rrhh' => auth()->user()->name ?? 'Sistema'
         ]);
 
+        // Limpiar cache
+        cache()->forget('vacaciones_pendientes');
+
         return redirect()->route('vacaciones.index')
             ->with('success', 'Solicitud de vacaciones aprobada exitosamente.');
     }
@@ -191,6 +213,9 @@ class VacacionController extends Controller
             'estado' => 'rechazada',
             'aprobado_gerente_rrhh' => auth()->user()->name ?? 'Sistema'
         ]);
+
+        // Limpiar cache
+        cache()->forget('vacaciones_pendientes');
 
         return redirect()->route('vacaciones.index')
             ->with('success', 'Solicitud de vacaciones rechazada exitosamente.');

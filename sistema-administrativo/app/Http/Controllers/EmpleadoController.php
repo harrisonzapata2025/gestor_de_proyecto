@@ -11,9 +11,23 @@ class EmpleadoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $empleados = Empleado::orderBy('apellidos')->paginate(10);
+        $query = Empleado::query();
+        
+        // Búsqueda optimizada
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nombres', 'like', "%{$search}%")
+                  ->orWhere('apellidos', 'like', "%{$search}%")
+                  ->orWhere('cedula', 'like', "%{$search}%")
+                  ->orWhere('cargo', 'like', "%{$search}%");
+            });
+        }
+        
+        $empleados = $query->orderBy('apellidos')->paginate(15);
+        
         return view('empleados.index', compact('empleados'));
     }
 
@@ -47,6 +61,9 @@ class EmpleadoController extends Controller
         ]);
 
         Empleado::create($request->all());
+
+        // Limpiar cache
+        cache()->forget('total_empleados');
 
         return redirect()->route('empleados.index')
             ->with('success', 'Empleado creado exitosamente.');
@@ -101,6 +118,9 @@ class EmpleadoController extends Controller
     public function destroy(Empleado $empleado)
     {
         $empleado->delete();
+
+        // Limpiar cache
+        cache()->forget('total_empleados');
 
         return redirect()->route('empleados.index')
             ->with('success', 'Empleado eliminado exitosamente.');

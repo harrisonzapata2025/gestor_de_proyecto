@@ -42,12 +42,24 @@ Route::post('votaciones/{votacion}/emitir-voto', [VotacionController::class, 'em
 // Rutas para Ausencias
 Route::resource('ausencias', AusenciaController::class);
 
-// Dashboard
+// Dashboard optimizado
 Route::get('/dashboard', function () {
-    $totalEmpleados = \App\Models\Empleado::count();
-    $vacacionesPendientes = \App\Models\Vacacion::where('estado', 'pendiente')->count();
-    $viaticosPendientes = \App\Models\Viatico::where('estado', 'pendiente')->count();
-    $votacionesActivas = \App\Models\Votacion::where('estado', 'activa')->count();
+    // Usar consultas optimizadas con cache
+    $totalEmpleados = cache()->remember('total_empleados', 300, function () {
+        return \App\Models\Empleado::count();
+    });
+    
+    $vacacionesPendientes = cache()->remember('vacaciones_pendientes', 300, function () {
+        return \App\Models\Vacacion::where('estado', 'pendiente')->count();
+    });
+    
+    $viaticosPendientes = cache()->remember('viaticos_pendientes', 300, function () {
+        return \App\Models\Viatico::where('estado', 'pendiente')->count();
+    });
+    
+    $votacionesActivas = cache()->remember('votaciones_activas', 300, function () {
+        return \App\Models\Votacion::where('estado', 'activa')->count();
+    });
     
     return view('dashboard', compact('totalEmpleados', 'vacacionesPendientes', 'viaticosPendientes', 'votacionesActivas'));
 })->name('dashboard');
