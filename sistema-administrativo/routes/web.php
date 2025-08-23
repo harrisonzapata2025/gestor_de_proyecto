@@ -19,7 +19,7 @@ use App\Http\Controllers\AusenciaController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('dashboard');
 });
 
 // Rutas para Empleados
