@@ -1,38 +1,28 @@
 <?php
 
-namespace App\Http\Controllers;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Http\Request;
-use App\Models\Proyecto;
-
-class ProyectoController extends Controller
+return new class extends Migration
 {
-    public function create()
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
     {
-        return view('proyectos.create');
+        Schema::create('proyectos', function (Blueprint $table) {
+            $table->id();
+            $table->string('nombre');
+            $table->timestamps();
+        });
     }
 
-    public function store(Request $request)
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
     {
-        // Validación
-        $validated = $request->validate([
-            'nombre' => 'required|string|max:255',
-        ]);
-
-        // Guardar proyecto
-        $proyecto = new Proyecto();
-        $proyecto->nombre = $validated['nombre'];
-        $proyecto->save();
-
-        // Redirigir con mensaje
-        return redirect()->route('proyectos.index')->with('success', 'Proyecto creado exitosamente.');
+        Schema::dropIfExists('proyectos');
     }
-    public function up()
-{
-    Schema::create('proyectos', function (Blueprint $table) {
-        $table->id();
-        $table->string('nombre');
-        $table->timestamps();
-    });
-}
-}
+};
